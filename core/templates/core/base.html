@@ -1,0 +1,44 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}BOM — КТД{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'core/styles.css' %}">
+</head>
+<body>
+  <nav class="app-nav">
+    <a href="{% url 'home' %}" class="brand">BOM / КТД</a>
+    <div class="app-nav__links">
+      <a href="{% url 'home' %}" class="app-nav__link{% if nav_active == 'home' %} app-nav__link--active{% endif %}">Главная</a>
+      <a href="{% url 'product_list' %}" class="app-nav__link{% if nav_active == 'list' %} app-nav__link--active{% endif %}">Изделия</a>
+      {% if user.is_authenticated and bom_is_admin %}
+      <a href="{% url 'unit_list' %}" class="app-nav__link{% if nav_active == 'ref_units' %} app-nav__link--active{% endif %}">Единицы</a>
+      <a href="{% url 'class_list' %}" class="app-nav__link{% if nav_active == 'ref_classes' %} app-nav__link--active{% endif %}">Классы</a>
+      <a href="{% url 'bom_user_list' %}" class="app-nav__link{% if nav_active == 'users' %} app-nav__link--active{% endif %}">Пользователи</a>
+      {% endif %}
+      {% if user.is_authenticated %}
+      <span class="nav-user" title="Роль в приложении">{{ user.username }} · {{ bom_role_label }}</span>
+      <form method="post" action="{% url 'logout' %}" class="nav-logout-form">
+        {% csrf_token %}
+        <button type="submit" class="nav-logout-btn">Выйти</button>
+      </form>
+      {% endif %}
+    </div>
+  </nav>
+  {% if messages %}
+  <div class="page page-messages-wrap" role="status">
+    {% for message in messages %}
+    <div class="{% if message.tags == 'error' %}msg-error{% elif message.tags == 'success' %}msg-success{% else %}msg-flash msg-flash--{{ message.tags }}{% endif %}">{{ message }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  <div class="page">
+    {% block content %}{% endblock %}
+  </div>
+</body>
+</html>

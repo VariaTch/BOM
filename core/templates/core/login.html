@@ -1,0 +1,44 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Вход — BOM / КТД</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'core/styles.css' %}">
+</head>
+<body class="login-page-body">
+  <div class="login-shell">
+    <div class="login-card">
+      <h1 class="login-title">BOM / КТД</h1>
+      <p class="login-sub">Войдите по логину и паролю</p>
+      {% if messages %}
+        {% for message in messages %}
+        <div class="{% if message.tags == 'error' %}msg-error{% else %}msg-success{% endif %}" style="margin-bottom:1rem">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+      <form method="post" action="{% url 'login' %}" class="login-form" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+        <div class="msg-error">{{ form.non_field_errors }}</div>
+        {% endif %}
+        <div class="form-row">
+          <label for="id_username">{{ form.username.label }}</label>
+          {{ form.username }}
+          {% if form.username.errors %}<div class="form-errors">{{ form.username.errors }}</div>{% endif %}
+        </div>
+        <div class="form-row">
+          <label for="id_password">{{ form.password.label }}</label>
+          {{ form.password }}
+          {% if form.password.errors %}<div class="form-errors">{{ form.password.errors }}</div>{% endif %}
+        </div>
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        <button type="submit" class="ui-btn ui-btn--primary ui-btn--block login-submit">Войти</button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

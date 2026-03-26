@@ -1,0 +1,19 @@
+{% extends "core/base.html" %}
+{% block title %}Новый пользователь — BOM / КТД{% endblock %}
+{% block content %}
+<p><a href="{% url 'bom_user_list' %}">&larr; К списку пользователей</a></p>
+<h1 class="list-page-title">Новый пользователь</h1>
+<p class="list-page-desc"><strong>Администратор</strong> — полный доступ к изменению данных. <strong>Пользователь</strong> — только просмотр спецификаций и справочника.</p>
+<form method="post" class="form-panel">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="msg-error">{{ form.non_field_errors }}</div>{% endif %}
+  <label>Логин<br>{{ form.username }}{% if form.username.errors %}<span class="form-errors">{{ form.username.errors }}</span>{% endif %}</label>
+  <label>Пароль<br>{{ form.password1 }}{% if form.password1.errors %}<span class="form-errors">{{ form.password1.errors }}</span>{% endif %}</label>
+  <label>Пароль ещё раз<br>{{ form.password2 }}{% if form.password2.errors %}<span class="form-errors">{{ form.password2.errors }}</span>{% endif %}</label>
+  <label>Роль<br>{{ form.role }}{% if form.role.errors %}<span class="form-errors">{{ form.role.errors }}</span>{% endif %}</label>
+  <div class="form-actions">
+    <button type="submit" class="ui-btn ui-btn--primary">Создать</button>
+    <a href="{% url 'bom_user_list' %}" class="ui-btn ui-btn--outline">Отмена</a>
+  </div>
+</form>
+{% endblock %}

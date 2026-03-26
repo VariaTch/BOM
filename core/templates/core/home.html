@@ -1,0 +1,108 @@
+{% extends "core/base.html" %}
+{% block title %}Главная — BOM / КТД{% endblock %}
+{% block content %}
+<div class="page-home">
+  <header class="home-top">
+    <div class="home-top__text">
+      <h1 class="home-title">Подсистема КТД / BOM</h1>
+      <p class="home-subtitle">Работа со справочником изделий и составом в браузере. Подробный разбор требований — <code>docs/REQUIREMENTS_REVIEW.md</code>.</p>
+    </div>
+    <div class="home-top__actions">
+      <a class="ui-btn ui-btn--primary ui-btn--lg" href="{% url 'product_list' %}">Справочник изделий</a>
+    </div>
+  </header>
+
+  <section class="service-intro" aria-labelledby="service-intro-title">
+    <h2 id="service-intro-title" class="service-intro__heading">О сервисе</h2>
+    <div class="service-intro__content">
+      <p><strong>Что это.</strong> Веб-приложение для учёта <strong>изделий</strong> (продуктов и модулей), их <strong>материальной спецификации</strong> (состав с вложенностью) и <strong>технологического маршрута</strong> там, где данные заведены в базе. Данные хранятся в <strong>PostgreSQL</strong>; бизнес-логика опирается на процедуры вашей схемы BOM (добавление изделий, версии спецификации, модификации и т.д.).</p>
+      <p><strong>Зачем нужно.</strong> Быстро посмотреть справочник, открыть карточку изделия с развёрнутым составом и спецификацией на дату{% if bom_is_admin %}; администраторы ведут <strong>единицы измерения</strong>, <strong>классы</strong>, <strong>изделия</strong>, <strong>прямой состав</strong> (первый уровень спецификации) и создают <strong>модификации</strong>{% endif %} — без ручного SQL для типовых шагов.</p>
+      <p class="service-intro__note">Сервис рассчитан на сопровождение конструкторско-технологической информации (в т.ч. в контексте изделий с аппаратной частью и логическим учётом ПО). Для полного закрытия всех требований см. ревью в документации проекта.</p>
+    </div>
+  </section>
+
+  <div class="stats-row stats-row--compact">
+    <div class="stat-card"><div class="value">{{ product_count }}</div><div class="label">Изделий</div></div>
+    <div class="stat-card"><div class="value">{{ class_count }}</div><div class="label">Классов</div></div>
+  </div>
+
+  {% if product_count == 0 %}
+  <div class="msg-error home-alert">
+    <strong>Нет изделий в базе.</strong> Настройте PostgreSQL и загрузите данные (см. документацию в <code>docs/</code>).
+  </div>
+  {% endif %}
+
+  <h2 class="section-label">Основные действия</h2>
+  <p class="section-hint">Карточки ниже ведут к типовым сценариям. Основное действие — зелёная кнопка (как на порталах с репозиториями); вторичные — с контуром.</p>
+
+  <div class="action-grid">
+    {% if bom_is_admin %}
+    <article class="action-tile">
+      <div class="action-tile__head">
+        <span class="action-tile__badge" aria-hidden="true">0</span>
+        <h3 class="action-tile__title">Справочники</h3>
+      </div>
+      <p class="action-tile__text">Единицы измерения и классификатор изделий — основа для номенклатуры.</p>
+      <div class="action-tile__footer" style="display:flex;flex-wrap:wrap;gap:0.5rem">
+        <a class="ui-btn ui-btn--outline" href="{% url 'unit_list' %}">Единицы</a>
+        <a class="ui-btn ui-btn--outline" href="{% url 'class_list' %}">Классы</a>
+      </div>
+    </article>
+    <article class="action-tile">
+      <div class="action-tile__head">
+        <span class="action-tile__badge" aria-hidden="true">1</span>
+        <h3 class="action-tile__title">Добавить изделие</h3>
+      </div>
+      <p class="action-tile__text">Новая позиция в справочнике: код, наименование, класс, единица измерения. Вызов процедуры <code>add_product</code>.</p>
+      <div class="action-tile__footer">
+        <a class="ui-btn ui-btn--primary" href="{% url 'product_add' %}">Добавить изделие</a>
+      </div>
+    </article>
+    {% endif %}
+    <article class="action-tile">
+      <div class="action-tile__head">
+        <span class="action-tile__badge" aria-hidden="true">{% if bom_is_admin %}2{% else %}1{% endif %}</span>
+        <h3 class="action-tile__title">Вывести спецификацию</h3>
+      </div>
+      <p class="action-tile__text">Откройте изделие из справочника: на карточке — состав на полную глубину и на выбранную дату (<code>show_spec</code>, <code>show_spec_on_date</code>).</p>
+      <div class="action-tile__footer">
+        <a class="ui-btn ui-btn--outline" href="{% url 'product_list' %}">Открыть справочник</a>
+      </div>
+    </article>
+    {% if bom_is_admin %}
+    <article class="action-tile">
+      <div class="action-tile__head">
+        <span class="action-tile__badge" aria-hidden="true">4</span>
+        <h3 class="action-tile__title">Изменить изделие</h3>
+      </div>
+      <p class="action-tile__text">В списке выберите строку и нажмите «Изменить» — форма реквизитов (<code>update_product</code>).</p>
+      <div class="action-tile__footer">
+        <a class="ui-btn ui-btn--outline" href="{% url 'product_list' %}?mode=edit">К списку для изменения</a>
+      </div>
+    </article>
+    <article class="action-tile">
+      <div class="action-tile__head">
+        <span class="action-tile__badge" aria-hidden="true">5</span>
+        <h3 class="action-tile__title">Модифицировать изделие</h3>
+      </div>
+      <p class="action-tile__text">Создание варианта на основе базового изделия с копированием базовой спецификации (<code>create_modification</code>).</p>
+      <div class="action-tile__footer">
+        <a class="ui-btn ui-btn--primary" href="{% url 'product_modify' %}">Создать модификацию</a>
+      </div>
+    </article>
+    {% else %}
+    <article class="action-tile action-tile--readonly-note" style="grid-column: 1 / -1;">
+      <div class="action-tile__head">
+        <h3 class="action-tile__title">Режим просмотра</h3>
+      </div>
+      <p class="action-tile__text">Под вашей учётной записью доступны только просмотр справочника и спецификаций. Добавление, изменение изделий и модификации выполняет администратор.</p>
+      <div class="action-tile__footer">
+        <a class="ui-btn ui-btn--outline" href="{% url 'product_list' %}">Открыть справочник</a>
+      </div>
+    </article>
+    {% endif %}
+  </div>
+
+  <p class="home-footnote">Детальный разбор соответствия требованиям — в <strong>docs/REQUIREMENTS_REVIEW.md</strong>.</p>
+</div>
+{% endblock %}

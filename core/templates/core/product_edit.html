@@ -1,0 +1,25 @@
+{% extends "core/base.html" %}
+{% block title %}Изменить: {{ product.short_name_product }}{% endblock %}
+{% block content %}
+<p><a href="{% url 'product_detail' product.product_id %}">&larr; К карточке</a></p>
+<h1 class="list-page-title">Изменить изделие</h1>
+{% if error %}<div class="msg-error">{{ error }}</div>{% endif %}
+<form method="post" class="form-panel">
+  {% csrf_token %}
+  <label>Код<br><input name="short_name" class="form-input" value="{{ product.short_name_product }}" required></label>
+  <label>Наименование<br><input name="name" class="form-input" value="{{ product.name_product }}" required></label>
+  <label>Тип<br><input name="type_product" class="form-input" value="{{ product.type_product|default:'' }}"></label>
+  <label>Параметры<br><textarea name="parameters" class="form-textarea" rows="3">{{ product.parameters|default:'' }}</textarea></label>
+  <label>Единица<br>
+    <select name="unit_id" class="form-input">
+      {% for u in units %}<option value="{{ u.um_id }}"{% if u.um_id == product.unit_id %} selected{% endif %}>{{ u.short_name_um }} — {{ u.name_um }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Класс<br>
+    <select name="class_id" class="form-input">
+      {% for c in classes %}<option value="{{ c.class_id }}"{% if c.class_id == product.product_class_id %} selected{% endif %}>{{ c.short_name|default:c.name }}</option>{% endfor %}
+    </select>
+  </label>
+  <button type="submit" class="ui-btn ui-btn--primary">Сохранить</button>
+</form>
+{% endblock %}

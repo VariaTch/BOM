@@ -1,0 +1,9 @@
+{% extends "core/base.html" %}
+{% block title %}Нет доступа{% endblock %}
+{% block content %}
+<div class="detail-card" style="max-width:36rem">
+  <h1>Недостаточно прав</h1>
+  <p>Эта операция доступна только <strong>администраторам</strong>. Ваша роль: <strong>{{ bom_role_label|default:"Пользователь" }}</strong>.</p>
+  <p><a class="ui-btn ui-btn--outline" href="{% url 'home' %}">&larr; На главную</a></p>
+</div>
+{% endblock %}

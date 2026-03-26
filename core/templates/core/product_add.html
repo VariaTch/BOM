@@ -1,0 +1,28 @@
+{% extends "core/base.html" %}
+{% block title %}Добавить изделие{% endblock %}
+{% block content %}
+<p><a href="{% url 'home' %}">&larr; На главную</a></p>
+<h1 class="list-page-title">Добавить изделие</h1>
+{% if error %}<div class="msg-error">{{ error }}</div>{% endif %}
+<form method="post" class="form-panel">
+  {% csrf_token %}
+  <label>Код (краткое имя)<br><input name="short_name" required maxlength="200" class="form-input"></label>
+  <label>Наименование<br><input name="name" required class="form-input"></label>
+  <label>Тип изделия<br><input name="type_product" class="form-input" placeholder="модуль, опция…"></label>
+  <label>Параметры<br><textarea name="parameters" class="form-textarea" rows="3"></textarea></label>
+  <label>Единица измерения<br>
+    <select name="unit_id" required class="form-input">
+      {% for u in units %}<option value="{{ u.um_id }}">{{ u.short_name_um }} — {{ u.name_um }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Класс<br>
+    <select name="class_id" required class="form-input">
+      {% for c in classes %}<option value="{{ c.class_id }}">{{ c.short_name|default:c.name }} — {{ c.name|default:"" }}</option>{% endfor %}
+    </select>
+  </label>
+  <div class="form-actions">
+    <button type="submit" class="ui-btn ui-btn--primary">Сохранить</button>
+    <a href="{% url 'product_list' %}" class="ui-btn ui-btn--outline">Отмена</a>
+  </div>
+</form>
+{% endblock %}

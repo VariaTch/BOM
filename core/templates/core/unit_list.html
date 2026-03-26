@@ -1,0 +1,44 @@
+{% extends "core/base.html" %}
+{% block title %}Единицы измерения{% endblock %}
+{% block content %}
+<p><a href="{% url 'home' %}">&larr; На главную</a></p>
+<h1 class="list-page-title">Единицы измерения</h1>
+<p class="list-page-desc">Справочник <code>UNIT_MEAS</code>. Добавление и изменение через процедуры <code>add_unit</code>, <code>update_unit</code>; удаление — <code>delete_unit</code> (с проверкой ссылок из изделий).</p>
+
+{% if error %}<div class="msg-error">{{ error }}</div>{% endif %}
+
+<h2 class="section-label">Добавить единицу</h2>
+<form method="post" class="form-panel form-panel--compact">
+  {% csrf_token %}
+  <label>Краткое обозначение<br><input name="short_name" required maxlength="200" class="form-input" placeholder="шт"></label>
+  <label>Полное наименование<br><input name="name_um" required class="form-input" placeholder="Штуки"></label>
+  <div class="form-actions">
+    <button type="submit" class="ui-btn ui-btn--primary">Добавить</button>
+  </div>
+</form>
+
+<h2 class="section-label">Список</h2>
+{% if units %}
+<table class="data-table">
+  <thead><tr><th>ID</th><th>Кратко</th><th>Наименование</th><th></th></tr></thead>
+  <tbody>
+    {% for u in units %}
+    <tr>
+      <td class="mono">{{ u.um_id }}</td>
+      <td>{{ u.short_name_um }}</td>
+      <td>{{ u.name_um }}</td>
+      <td>
+        <a href="{% url 'unit_edit' u.um_id %}">Изменить</a>
+        <form method="post" action="{% url 'unit_delete' u.um_id %}" class="inline-form" onsubmit="return confirm('Удалить единицу «{{ u.short_name_um }}»?');">
+          {% csrf_token %}
+          <button type="submit" class="link-button danger">Удалить</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty-state">Нет записей. Добавьте хотя бы одну единицу — она нужна для изделий.</p>
+{% endif %}
+{% endblock %}

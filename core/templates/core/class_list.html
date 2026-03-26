@@ -1,0 +1,57 @@
+{% extends "core/base.html" %}
+{% block title %}Классы изделий{% endblock %}
+{% block content %}
+<p><a href="{% url 'home' %}">&larr; На главную</a></p>
+<h1 class="list-page-title">Классификатор изделий</h1>
+<p class="list-page-desc">Таблица <code>PRODUCT_CLASS</code>. Добавление — <code>add_class</code>; редактирование — <code>update_class</code> и <code>change_parent_class</code>; удаление — <code>delete_class</code> (если нет дочерних классов и изделий).</p>
+
+{% if error %}<div class="msg-error">{{ error }}</div>{% endif %}
+
+<h2 class="section-label">Добавить класс</h2>
+<form method="post" class="form-panel form-panel--compact">
+  {% csrf_token %}
+  <label>Краткое имя (код)<br><input name="short_name" class="form-input" maxlength="50" placeholder="необязательно"></label>
+  <label>Полное наименование<br><input name="name" required class="form-input"></label>
+  <label>Родительский класс<br>
+    <select name="parent_id" class="form-input">
+      <option value="">— корень (нет родителя) —</option>
+      {% for c in classes %}
+      <option value="{{ c.class_id }}">{{ c.short_name|default:c.name }} — {{ c.name|default:"" }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <div class="form-actions">
+    <button type="submit" class="ui-btn ui-btn--primary">Добавить</button>
+  </div>
+</form>
+
+<h2 class="section-label">Список</h2>
+{% if classes %}
+<table class="data-table">
+  <thead><tr><th>ID</th><th>Кратко</th><th>Наименование</th><th>Родитель</th><th></th></tr></thead>
+  <tbody>
+    {% for c in classes %}
+    <tr>
+      <td class="mono">{{ c.class_id }}</td>
+      <td>{{ c.short_name|default:"—" }}</td>
+      <td>{{ c.name|default:"—" }}</td>
+      <td>
+        {% if c.parent %}
+        {{ c.parent.short_name|default:c.parent.name }} ({{ c.parent.class_id }})
+        {% else %}—{% endif %}
+      </td>
+      <td>
+        <a href="{% url 'class_edit' c.class_id %}">Изменить</a>
+        <form method="post" action="{% url 'class_delete' c.class_id %}" class="inline-form" onsubmit="return confirm('Удалить класс «{{ c.name|default:c.short_name }}»?');">
+          {% csrf_token %}
+          <button type="submit" class="link-button danger">Удалить</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty-state">Нет классов. Добавьте корневой и дочерние классы перед изделиями.</p>
+{% endif %}
+{% endblock %}

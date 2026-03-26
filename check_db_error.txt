@@ -1,0 +1,12 @@
+1. Проверка порта 5432 на localhost...
+   Порт 5432 открыт, сервер доступен.
+2a. Подключение к базе postgres (проверка логина/пароля)...
+   OK: к postgres (без sslmode в строке).
+
+2b. Подключение к базе BOM...
+   OK: к BOM (без sslmode в строке).
+
+---
+Если 2a OK, а 2b ошибка: базы BOM нет. В pgAdmin: CREATE DATABASE "BOM";
+Если 2a ошибка: неверный пароль или pg_hba.conf (для localhost нужен md5 или scram-sha-256).
+Результат записан в check_db_error.txt

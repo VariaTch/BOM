@@ -1,0 +1,25 @@
+{% extends "core/base.html" %}
+{% block title %}Изменить класс{% endblock %}
+{% block content %}
+<p><a href="{% url 'class_list' %}">&larr; К классам</a></p>
+<h1 class="list-page-title">Изменить класс</h1>
+{% if error %}<div class="msg-error">{{ error }}</div>{% endif %}
+<form method="post" class="form-panel">
+  {% csrf_token %}
+  <label>Краткое имя (код)<br><input name="short_name" class="form-input" maxlength="50" value="{{ product_class.short_name|default:'' }}"></label>
+  <label>Полное наименование<br><input name="name" required class="form-input" value="{{ product_class.name|default:'' }}"></label>
+  <label>Родительский класс<br>
+    <select name="parent_id" class="form-input">
+      <option value="">— корень —</option>
+      {% for c in other_classes %}
+      <option value="{{ c.class_id }}" {% if product_class.parent_id == c.class_id %}selected{% endif %}>{{ c.short_name|default:c.name }} — {{ c.name|default:"" }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <p class="form-hint">Смена родителя вызывает <code>change_parent_class</code> (нельзя сделать класс родителем самого себя).</p>
+  <div class="form-actions">
+    <button type="submit" class="ui-btn ui-btn--primary">Сохранить</button>
+    <a href="{% url 'class_list' %}" class="ui-btn ui-btn--outline">Отмена</a>
+  </div>
+</form>
+{% endblock %}

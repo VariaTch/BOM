@@ -1,0 +1,16 @@
+{% extends "core/base.html" %}
+{% block title %}Изменить единицу{% endblock %}
+{% block content %}
+<p><a href="{% url 'unit_list' %}">&larr; К единицам измерения</a></p>
+<h1 class="list-page-title">Изменить единицу</h1>
+{% if error %}<div class="msg-error">{{ error }}</div>{% endif %}
+<form method="post" class="form-panel">
+  {% csrf_token %}
+  <label>Краткое обозначение<br><input name="short_name" required class="form-input" value="{{ unit.short_name_um }}"></label>
+  <label>Полное наименование<br><input name="name_um" required class="form-input" value="{{ unit.name_um }}"></label>
+  <div class="form-actions">
+    <button type="submit" class="ui-btn ui-btn--primary">Сохранить</button>
+    <a href="{% url 'unit_list' %}" class="ui-btn ui-btn--outline">Отмена</a>
+  </div>
+</form>
+{% endblock %}

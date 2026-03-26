@@ -1,0 +1,19 @@
+{% extends "core/base.html" %}
+{% block title %}Модифицировать изделие{% endblock %}
+{% block content %}
+<p><a href="{% url 'home' %}">&larr; На главную</a></p>
+<h1 class="list-page-title">Модифицировать изделие</h1>
+<p class="list-page-desc">Создаётся новое изделие на основе базового; копируется базовая спецификация (<code>create_modification</code>).</p>
+{% if error %}<div class="msg-error">{{ error }}</div>{% endif %}
+<form method="post" class="form-panel">
+  {% csrf_token %}
+  <label>Базовое изделие<br>
+    <select name="base_product_id" required class="form-input">
+      {% for b in bases %}<option value="{{ b.product_id }}">{{ b.short_name_product }} — {{ b.name_product }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Код модификации<br><input name="short_name" required class="form-input"></label>
+  <label>Наименование модификации<br><input name="new_name" required class="form-input"></label>
+  <button type="submit" class="ui-btn ui-btn--primary">Создать модификацию</button>
+</form>
+{% endblock %}

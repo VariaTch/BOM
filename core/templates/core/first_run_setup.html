@@ -1,0 +1,43 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Первый администратор — BOM / КТД</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'core/styles.css' %}">
+</head>
+<body class="login-page-body">
+  <div class="login-shell" style="max-width:26rem">
+    <div class="login-card">
+      <h1 class="login-title">Первый запуск</h1>
+      <p class="login-sub">В системе ещё нет пользователей. Задайте логин и пароль <strong>администратора</strong> — после этого можно будет входить и создавать остальных пользователей в разделе «Пользователи».</p>
+      <form method="post" class="login-form" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+        <div class="msg-error">{{ form.non_field_errors }}</div>
+        {% endif %}
+        <div class="form-row">
+          <label for="id_username">{{ form.username.label }}</label>
+          {{ form.username }}
+          {% if form.username.errors %}<div class="form-errors">{{ form.username.errors }}</div>{% endif %}
+        </div>
+        <div class="form-row">
+          <label for="id_password1">{{ form.password1.label }}</label>
+          {{ form.password1 }}
+          {% if form.password1.errors %}<div class="form-errors">{{ form.password1.errors }}</div>{% endif %}
+        </div>
+        <div class="form-row">
+          <label for="id_password2">{{ form.password2.label }}</label>
+          {{ form.password2 }}
+          {% if form.password2.errors %}<div class="form-errors">{{ form.password2.errors }}</div>{% endif %}
+        </div>
+        <button type="submit" class="ui-btn ui-btn--primary ui-btn--block login-submit">Создать и перейти ко входу</button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>
